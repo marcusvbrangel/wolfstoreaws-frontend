@@ -41,6 +41,7 @@ O comando `npm run build` também executa a checagem de tipos do Vue/TypeScript.
 - **60 produtos fictícios carregados da API de catálogo**, sendo **15 Notebooks, 15 Monitores, 15 Periféricos e 15 Smartphones**.
 - Estado único de produtos na store Pinia, com carregamento, erro e nova tentativa.
 - Atualização por ID nos detalhes/adição e revalidação da lista no carrinho e checkout.
+- Especificações técnicas carregadas por produto e exibidas em tabela responsiva na página de detalhes.
 - **60 ilustrações SVG locais e exclusivas**, uma por produto, em `public/assets/products/`. Não são fotos de produtos reais nem dependem de URLs externas.
 - Filtro por categoria, pesquisa por nome/descrição, ordenação alfabética/menor preço/maior preço.
 - Catálogo com 12 itens por vez e botão **Mostrar mais produtos**.
@@ -83,7 +84,7 @@ wolf-store/
 
 **Todos os produtos, preços, estoque, pagamentos, fretes e pedidos são fictícios.** O frontend consulta o serviço local somente para obter o catálogo. O sistema não cobra dinheiro, não cria pedidos reais no backend, não registra usuários e não utiliza cookies de rastreamento. Evite preencher o checkout com seus dados pessoais verdadeiros: eles ficam no `localStorage` como parte do pedido simulado.
 
-O endpoint é a única origem dos produtos e `productStore.products` é a única fonte de verdade interna. `src/services/catalogService.ts` valida o contrato e normaliza `tag: null`. Em desenvolvimento, o Vite encaminha `/api/catalog` para o AWS SAM e evita CORS. O arquivo `src/data/products.ts` não é importado pela aplicação.
+O endpoint é a única origem dos produtos e `productStore.products` é a única fonte de verdade interna. `src/services/catalogService.ts` valida o contrato, normaliza `tag: null` e valida cada item opcional de `specifications` como um par textual `name`/`value`. Em desenvolvimento, o Vite encaminha `/api/catalog` para o AWS SAM e evita CORS. O arquivo `src/data/products.ts` não é importado pela aplicação.
 
 Se quiser começar com carrinho e pedidos vazios, limpe os dados locais do site no navegador (Application/Storage → Local Storage, procure as chaves `wolf-store:cart:v1` e `wolf-store:orders:v1`).
 

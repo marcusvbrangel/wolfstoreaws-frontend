@@ -148,8 +148,16 @@ img { max-width: 100%; display: block; }
 
 /* Detalhe do produto */
 .details-card { display: grid; grid-template-columns: 1.05fr .95fr; gap: 48px; background: white; border: 1px solid var(--border); border-radius: 20px; padding: 36px; box-shadow: var(--shadow); }
+.details-media { min-width: 0; }
 .details-image { background: #f1f5fb; border-radius: 15px; overflow: hidden; align-self: start; }
 .details-image img { width: 100%; aspect-ratio: 520 / 420; object-fit: cover; }
+.product-specifications { margin-top: 28px; color: #273b58; }
+.product-specifications h2 { margin: 0; padding: 17px 16px; border-block: 1px solid var(--border); background: #f7f9fb; color: #17263b; font-size: 20px; line-height: 1.35; }
+.product-specifications table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 13px; line-height: 1.45; }
+.product-specifications tr { border-bottom: 1px solid var(--border); }
+.product-specifications th, .product-specifications td { padding: 10px 0; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.product-specifications th { width: 54%; padding-right: 18px; color: #45566d; font-weight: 750; }
+.product-specifications td { color: #17263b; }
 .details-info { padding: 16px 8px; }
 .details-info h1 { font-size: clamp(27px, 3.3vw, 42px); letter-spacing: -1.2px; margin: 15px 0 10px; line-height: 1.16; }
 .details-description { color: #76869b; font-size: 15px; line-height: 1.6; }
@@ -309,6 +317,10 @@ img { max-width: 100%; display: block; }
   .details-info { padding: 14px; }
   .details-info h1 { font-size: 28px; }
   .details-price { font-size: 32px; }
+  .product-specifications h2 { font-size: 18px; }
+  .product-specifications th, .product-specifications td { display: block; width: 100%; padding-right: 0; }
+  .product-specifications th { padding-bottom: 2px; }
+  .product-specifications td { padding-top: 2px; }
   .cart-item { grid-template-columns: 83px minmax(0, 1fr); gap: 11px; padding: 14px; }
   .cart-item-image img { width: 83px; height: 73px; }
   .cart-item-actions { grid-column: 2; flex-direction: row; justify-content: space-between; align-items: center; }

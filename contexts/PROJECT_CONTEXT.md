@@ -6,10 +6,10 @@
 
 ## 1. Snapshot e fonte de verdade
 
-- Snapshot analisado em: **2026-11-26** (`America/Sao_Paulo`).
+- Snapshot revisado em: **2026-11-28** (`America/Sao_Paulo`).
 - Branch observada: `01-feature/initial-integration-with-backend-catalog`.
-- Commit observado: `74d7412a20d2d4a132ea00536978a6dd1432f5a1`
-  (`feat: update product component`).
+- Commit-base observado antes desta revisão: `89e311a1c0e1d12380c018d4a5f652171278eb29`
+  (`feat: truncate product descriptions in catalog cards`).
 - O código-fonte atual é a fonte de verdade. A apostila em `docs/` é uma
   explicação extensa e útil, mas descreve o ZIP que originou o projeto e já tem
   pequenas divergências em relação ao repositório atual.
@@ -134,8 +134,13 @@ mudar a rolagem na mesma rota e sobe ao topo ao trocar de rota.
 ### Produto
 
 `Product` contém `id`, `name`, `description`, `category`, `price`, `stock`,
-`imageUrl` e `tag?`. As categorias permitidas são `Notebooks`, `Monitores`,
-`Periféricos` e `Smartphones`.
+`imageUrl`, `tag?` e `specifications?`. Cada `ProductSpecification` possui os
+campos textuais `name` e `value`. As categorias permitidas são `Notebooks`,
+`Monitores`, `Periféricos` e `Smartphones`.
+
+`specifications` é opcional porque a listagem geral pode omitir os detalhes
+técnicos. Ao abrir `/produto/:id`, a consulta individual atualiza o produto na
+store com as especificações retornadas pelo backend.
 
 `CartEntry` persiste apenas `{ productId, quantity }`. `CartLine` combina todos
 os dados de `Product` com `quantity` para apresentação e snapshot do pedido.
@@ -182,6 +187,23 @@ Os SVGs são assets estáticos detalhados, não componentes Vue. O backend deve
 retornar IDs e `imageUrl` compatíveis com esses arquivos. Assets em `public/`
 são servidos a partir de `/`, portanto os caminhos não incluem `/public`.
 
+`GET /catalog/{id}` também pode retornar `specifications`:
+
+```json
+{
+  "specifications": [
+    { "name": "Conectividade", "value": "Bluetooth" },
+    { "name": "Recursos adicionais", "value": "Estojo de carregamento" }
+  ]
+}
+```
+
+Quando presente, o campo deve ser um array e cada item deve conter `name` e
+`value` como strings não vazias. A página de detalhes exibe esses pares em uma
+tabela semântica logo abaixo da imagem e oculta toda a seção quando não há
+especificações. Em telas pequenas, rótulo e valor passam a ocupar linhas
+separadas.
+
 ## 7. Stores e regras de negócio atuais
 
 ### `productStore`
@@ -198,7 +220,8 @@ Estado:
 `loadCatalog()` chama exclusivamente `catalogService`, compartilha requisições
 simultâneas, aceita atualização forçada/por idade e preserva o último catálogo
 se uma atualização falhar. O serviço valida resposta, count, campos, categorias
-e IDs duplicados, além de normalizar `tag: null`.
+e IDs duplicados, além de normalizar `tag: null` e validar as especificações
+opcionais.
 
 `loadProductById()` consulta `GET /catalog/{id}`, atualiza ou insere o produto na
 mesma lista e trata `404` separadamente. Respostas individuais mais recentes não

@@ -1,4 +1,8 @@
-import type { Category, Product } from "@/types/Product";
+import type {
+  Category,
+  Product,
+  ProductSpecification,
+} from "@/types/Product";
 
 const CATALOG_URL =
   import.meta.env.VITE_CATALOG_API_URL?.trim() || "/api/catalog";
@@ -25,6 +29,44 @@ function readString(
     throw new Error(`Produto ${index + 1}: campo "${field}" inválido.`);
   }
   return value;
+}
+
+function parseSpecifications(
+  value: unknown,
+  productIndex: number,
+): ProductSpecification[] | undefined {
+  if (value === undefined) return undefined;
+  if (!Array.isArray(value)) {
+    throw new Error(
+      `Produto ${productIndex + 1}: campo "specifications" inválido.`,
+    );
+  }
+
+  return value.map((specification, specificationIndex) => {
+    if (!isRecord(specification)) {
+      throw new Error(
+        `Produto ${productIndex + 1}: especificação ${specificationIndex + 1} inválida.`,
+      );
+    }
+
+    const name = specification.name;
+    const specificationValue = specification.value;
+    if (typeof name !== "string" || name.trim() === "") {
+      throw new Error(
+        `Produto ${productIndex + 1}: nome da especificação ${specificationIndex + 1} inválido.`,
+      );
+    }
+    if (
+      typeof specificationValue !== "string" ||
+      specificationValue.trim() === ""
+    ) {
+      throw new Error(
+        `Produto ${productIndex + 1}: valor da especificação ${specificationIndex + 1} inválido.`,
+      );
+    }
+
+    return { name, value: specificationValue };
+  });
 }
 
 function parseProduct(value: unknown, index: number): Product {
@@ -76,6 +118,9 @@ function parseProduct(value: unknown, index: number): Product {
   if (typeof value.tag === "string" && value.tag.trim() !== "") {
     product.tag = value.tag;
   }
+
+  const specifications = parseSpecifications(value.specifications, index);
+  if (specifications) product.specifications = specifications;
 
   return product;
 }

@@ -52,7 +52,20 @@ watch(productId, () => {
     <div v-else-if="product">
       <nav class="breadcrumbs" aria-label="Você está aqui"><RouterLink to="/">Catálogo</RouterLink><span>/</span><span>{{ product.category }}</span><span>/</span><strong>{{ product.name }}</strong></nav>
       <div class="details-card">
-        <div class="details-image"><img :src="product.imageUrl" :alt="product.name" /></div>
+        <div class="details-media">
+          <div class="details-image"><img :src="product.imageUrl" :alt="product.name" /></div>
+          <section v-if="product.specifications?.length" class="product-specifications" aria-labelledby="specifications-title">
+            <h2 id="specifications-title">Características e Especificações</h2>
+            <table>
+              <tbody>
+                <tr v-for="(specification, index) in product.specifications" :key="`${specification.name}-${index}`">
+                  <th scope="row">{{ specification.name }}</th>
+                  <td>{{ specification.value }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+        </div>
         <div class="details-info"><span class="eyebrow">{{ product.category }} · {{ product.id }}</span><h1>{{ product.name }}</h1><p class="details-description">{{ product.description }}</p>
           <div class="details-stock"><span class="inventory-dot"></span> {{ product.stock }} unidades disponíveis (simulado)</div>
           <div class="details-divider"></div><span class="small-muted">Preço demonstrativo à vista</span><div class="details-price">{{ formatCurrency(product.price) }}</div>

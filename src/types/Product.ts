@@ -1,5 +1,10 @@
 export type Category = 'Notebooks' | 'Monitores' | 'Periféricos' | 'Smartphones';
 
+export interface ProductSpecification {
+  name: string;
+  value: string;
+}
+
 export interface Product {
   id: string;
   name: string;
@@ -9,6 +14,7 @@ export interface Product {
   stock: number;
   imageUrl: string;
   tag?: string;
+  specifications?: ProductSpecification[];
 }
 
 export interface CartEntry {
