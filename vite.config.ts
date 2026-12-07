@@ -8,7 +8,7 @@ export default defineConfig(({ mode }) => {
   const catalogApiUrl = new URL(
     process.env.WOLFSTORE_CATALOG_API_URL ||
       env.WOLFSTORE_CATALOG_API_URL ||
-      "http://127.0.0.1:3000/catalog",
+      "https://o0s6q7xda3.execute-api.us-east-1.amazonaws.com/dev/catalog",
   );
 
   const catalogPath = catalogApiUrl.pathname.replace(/\/+$/, "");
