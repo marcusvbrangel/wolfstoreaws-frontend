@@ -55,7 +55,7 @@ async function addToCart(product: Product) {
 
 function clearFilters() {
   store.search = '';
-  store.category = 'Todas';
+  if (store.category !== 'Todas') void store.selectCategory('Todas');
   store.sortBy = 'name';
 }
 
@@ -83,7 +83,7 @@ onBeforeUnmount(() => {
       </div>
 
       <div class="category-list" aria-label="Filtrar por categoria">
-        <button v-for="category in categories" :key="category.name" type="button" class="category-pill" :class="{ selected: store.category === category.name }" :aria-pressed="store.category === category.name" @click="store.category = category.name">
+        <button v-for="category in categories" :key="category.name" type="button" class="category-pill" :class="{ selected: store.category === category.name }" :aria-pressed="store.category === category.name" @click="store.selectCategory(category.name)">
           <span class="category-emoji" aria-hidden="true">{{ category.icon }}</span>
           <span>{{ category.name }}</span>
           <span class="category-count">{{ countInCategory(category.name) }}</span>
@@ -98,14 +98,19 @@ onBeforeUnmount(() => {
         <label class="sort-field"><span>Ordenar:</span><select v-model="store.sortBy" aria-label="Ordenar produtos"><option value="name">Nome (A–Z)</option><option value="price-asc">Menor preço</option><option value="price-desc">Maior preço</option></select></label>
       </div>
 
-      <div class="results-row"><span>{{ store.filteredProducts.length }} {{ store.filteredProducts.length === 1 ? 'produto encontrado' : 'produtos encontrados' }}</span><button v-if="store.category !== 'Todas' || store.search || store.sortBy !== 'name'" type="button" class="clear-button" @click="clearFilters">Limpar filtros ×</button></div>
+      <div class="results-row"><span v-if="!store.categoryLoading && !store.categoryError">{{ store.filteredProducts.length }} {{ store.filteredProducts.length === 1 ? 'produto encontrado' : 'produtos encontrados' }}</span><button v-if="store.category !== 'Todas' || store.search || store.sortBy !== 'name'" type="button" class="clear-button" @click="clearFilters">Limpar filtros ×</button></div>
 
-      <div v-if="shownProducts.length > 0" class="products-grid">
+      <div v-if="store.categoryLoading" class="empty-state" role="status">Carregando produtos...</div>
+      <div v-else-if="store.categoryError" class="empty-state" role="alert">
+        <p>{{ store.categoryError }}</p>
+        <button type="button" class="button button-secondary" @click="store.selectCategory(store.category)">Tentar novamente</button>
+      </div>
+      <div v-else-if="shownProducts.length > 0" class="products-grid">
         <ProductCard v-for="product in shownProducts" :key="product.id" :product="product" :loading="validatingProductIds.has(product.id)" @add="addToCart" />
       </div>
       <div v-else class="empty-state"><div class="empty-icon">⌕</div><h3>Nenhum produto encontrado</h3><p>Tente outro termo de pesquisa ou remova os filtros.</p><button class="button button-secondary" type="button" @click="clearFilters">Limpar filtros</button></div>
 
-      <div v-if="moreToShow" class="load-more"><p>Exibindo {{ shownProducts.length }} de {{ store.filteredProducts.length }} produtos</p><button type="button" class="button button-outline" @click="visibleCount += 12">Mostrar mais produtos <span aria-hidden="true">↓</span></button></div>
+      <div v-if="!store.categoryLoading && !store.categoryError && moreToShow" class="load-more"><p>Exibindo {{ shownProducts.length }} de {{ store.filteredProducts.length }} produtos</p><button type="button" class="button button-outline" @click="visibleCount += 12">Mostrar mais produtos <span aria-hidden="true">↓</span></button></div>
     </section>
     <div v-if="notification" class="toast" role="status" aria-live="polite"><span class="toast-check">✓</span>{{ notification }}</div>
   </div>

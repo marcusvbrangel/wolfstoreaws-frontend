@@ -1,8 +1,4 @@
-import type {
-  Category,
-  Product,
-  ProductSpecification,
-} from "@/types/Product";
+import type { Category, Product, ProductSpecification } from "@/types/Product";
 
 const CATALOG_URL =
   import.meta.env.VITE_CATALOG_API_URL?.trim() || "/api/catalog";
@@ -142,8 +138,18 @@ export class CatalogNotFoundError extends Error {
   }
 }
 
-export async function getCatalog(): Promise<Product[]> {
-  const response = await fetch(CATALOG_URL, {
+const categoryPaths: Record<Category, string> = {
+  Notebooks: "notebooks",
+  Monitores: "monitores",
+  Periféricos: "perifericos",
+  Smartphones: "smartphones",
+};
+
+export async function getCatalog(category?: Category): Promise<Product[]> {
+  const url = category
+    ? CATALOG_URL.replace(/\/$/, "") + "/category/" + categoryPaths[category] + "/products"
+    : CATALOG_URL;
+  const response = await fetch(url, {
     headers: { Accept: "application/json" },
   });
 
@@ -179,6 +185,8 @@ export async function getCatalog(): Promise<Product[]> {
     throw new Error("O backend retornou produtos com IDs duplicados.");
   }
 
+  console.log(response);
+
   return products;
 }
 
@@ -209,6 +217,8 @@ export async function getProductById(id: string): Promise<Product> {
   if (product.id !== productId) {
     throw new Error("O backend retornou um produto diferente do solicitado.");
   }
+
+  console.log("o backend retornou um produto por id... Response: " + response);
 
   return product;
 }

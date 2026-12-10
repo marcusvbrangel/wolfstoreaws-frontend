@@ -42,6 +42,10 @@ export const useProductStore = defineStore("products", {
     lastLoadedAt: null as number | null,
     productStatusById: {} as Record<string, ProductLoadStatus>,
     productErrorsById: {} as Record<string, string | null>,
+    categoryProducts: [] as Product[],
+    categoryRequestId: 0,
+    categoryLoading: false,
+    categoryError: null as string | null,
     search: "",
     category: "Todas" as CategoryFilter,
     sortBy: "name" as ProductSort,
@@ -50,15 +54,14 @@ export const useProductStore = defineStore("products", {
   getters: {
     filteredProducts(state): Product[] {
       const term = simplify(state.search.trim());
-      const filtered = state.products.filter((product) => {
-        const matchesCategory =
-          state.category === "Todas" || product.category === state.category;
+      const source = state.category === "Todas" ? state.products : state.categoryProducts;
+      const filtered = source.filter((product) => {
         const matchesSearch =
           !term ||
           simplify(
             `${product.name} ${product.description} ${product.category}`,
           ).includes(term);
-        return matchesCategory && matchesSearch;
+        return matchesSearch;
       });
 
       return filtered.sort((a, b) => {
@@ -70,6 +73,28 @@ export const useProductStore = defineStore("products", {
   },
 
   actions: {
+    async selectCategory(category: CategoryFilter) {
+      const requestId = ++this.categoryRequestId;
+      this.category = category;
+      this.categoryProducts = [];
+      this.categoryError = null;
+      this.categoryLoading = true;
+      try {
+        if (category === "Todas") {
+          const loaded = await this.loadCatalog({ force: true });
+          if (!loaded && requestId === this.categoryRequestId) this.categoryError = this.error;
+        } else {
+          const products = await getCatalog(category);
+          if (requestId === this.categoryRequestId) this.categoryProducts = products;
+        }
+      } catch (error) {
+        if (requestId === this.categoryRequestId) {
+          this.categoryError = error instanceof Error ? error.message : "Erro ao carregar a categoria.";
+        }
+      } finally {
+        if (requestId === this.categoryRequestId) this.categoryLoading = false;
+      }
+    },
     async loadCatalog(options: LoadCatalogOptions = {}): Promise<boolean> {
       const { force = false, maxAgeMs } = options;
       const isFresh = this.status === "success" && this.lastLoadedAt !== null &&
@@ -147,12 +172,18 @@ export const useProductStore = defineStore("products", {
         if (index >= 0) this.products[index] = product;
         else this.products.push(product);
 
+        const categoryIndex = this.categoryProducts.findIndex((candidate) => candidate.id === product.id);
+        if (categoryIndex >= 0) {
+          if (product.category === this.category) this.categoryProducts[categoryIndex] = product;
+          else this.categoryProducts.splice(categoryIndex, 1);
+        }
         productRevisions.set(product.id, ++dataRevision);
         this.productStatusById[productId] = "success";
         return product;
       } catch (error) {
         if (error instanceof CatalogNotFoundError) {
           this.products = this.products.filter((product) => product.id !== productId);
+          this.categoryProducts = this.categoryProducts.filter((product) => product.id !== productId);
           productRevisions.set(productId, ++dataRevision);
           this.productStatusById[productId] = "not-found";
         } else {

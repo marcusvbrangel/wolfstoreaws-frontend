@@ -9,7 +9,7 @@ const router = createRouter({
   history: createWebHistory(),
   routes: [
     { path: '/', component: CatalogView, meta: { title: 'Catálogo' } },
-    { path: '/produto/:id', component: ProductDetailsView, meta: { title: 'Produto' } },
+    { path: '/produto/:id', name: 'product-details', component: ProductDetailsView, meta: { title: 'Produto' } },
     { path: '/carrinho', component: CartView, meta: { title: 'Carrinho' } },
     { path: '/checkout', component: CheckoutView, meta: { title: 'Checkout' } },
     { path: '/pedido/:id', component: ConfirmationView, meta: { title: 'Pedido' } },
